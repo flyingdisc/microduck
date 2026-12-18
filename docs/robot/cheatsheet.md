@@ -579,7 +579,8 @@ points elsewhere.
   back to this robot's own policy, `robotctl health` reports *degraded* and names the file, and
   `policy reset <slot>` clears it. An official policy that will not load is still **unhealthy** —
   that is a broken release, and the update reports it stuck (or rolls it back, with
-  `auto_rollback` on).
+  `auto_rollback` on). A skill you added works the same way: it costs that skill, `policy list`
+  says why, and `policy remove <skill>` clears it.
 
 `none` switches a slot off — every slot except `walk`, which is what the others fall back to and
 cannot be empty. Some policies need that: one that does its own standing wants the standing
@@ -665,7 +666,8 @@ A robot picked up mid-walk notices: about 0.2 s after it is lifted the legs sett
 stance and stay there, however you hold it — by the body or the head, upside down, spun round — and
 about 0.2 s after it is set down on its feet the policy takes it back. `[pickup] enabled = false`
 (`sudo robotctl configure`, then let it restart `robotd`) turns it off, and the legs keep walking in
-your hand until you press Start, as they used to.
+your hand until you press Start, as they used to. Roller mode is watched too — a trial,
+since the model was trained on walking alone; `[pickup] roller = false` turns just that off.
 
 ```
 journalctl -u robotd -f | grep -E 'picked up|put down|pickup'

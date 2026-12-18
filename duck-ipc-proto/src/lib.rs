@@ -780,7 +780,14 @@ pub const JSONRPC_VERSION: &str = "2.0";
 /// `vetbook.share` can put them in the published book ([`Looks`]). New route on `configd` and on
 /// `btd`: an older `configd` answers METHOD_NOT_FOUND, an older `btd` PERMISSION_DENIED, both by
 /// name — the robot then needs this release, and the looks stay on the phone as they did.
-pub const API_VERSION: u32 = 78;
+///
+/// # v79 — a configured skill that would not load
+///
+/// [`SkillParams::error`]: why a `[[policy.skill]]` entry was left out of what the robot is running.
+/// Such an entry used to take every policy down with it; now it costs its own skill, and this is
+/// where `robot.skills` says so. Absent when the skill is fine. A v78 client reading a robot with
+/// such an entry refuses the unknown field, and needs this release to list that robot's skills.
+pub const API_VERSION: u32 = 79;
 
 /// The observation width of the original policy family, which leaves the mouth out.
 ///
@@ -4177,7 +4184,8 @@ pub struct PolicySlot {
     /// `"walk"`, `"stand"`, …
     pub slot: String,
     /// The file running in it. Absent means the slot is empty, which is a capability this
-    /// robot does not have rather than a fault — roller mode has no standing network.
+    /// robot does not have rather than a fault — a roller with `roller_getup` off has no
+    /// standing network.
     pub path: Option<String>,
     /// `"official"`, `"community"` or `"local"`. Absent when the slot is empty.
     ///
@@ -6666,6 +6674,10 @@ pub struct SkillParams {
     /// Ignored on the way in — a client cannot make a built-in an override by saying so.
     #[serde(default, skip_serializing_if = "std::ops::Not::not")]
     pub overridden: bool,
+    /// Read-only: why this entry is configured and not running — its file is gone, or is not a
+    /// policy. Ignored on the way in, so a client can still edit an entry and send it back.
+    #[serde(skip_serializing_if = "Option::is_none")]
+    pub error: Option<String>,
 }
 
 /// Parameters for [`Call::RobotRemoveSkill`].
